@@ -6,7 +6,7 @@ stock [`actions/actions-runner`](https://github.com/actions/runner).
 
 | Target | Hub image | Tools |
 |--------|-----------|--------|
-| `aws-terraform` | `sbwise/github-runners-aws-terraform:<VERSION>` | AWS CLI v2, Terraform |
+| `aws-terraform` | `sbwise/github-runners-aws-terraform:<VERSION>` | AWS CLI v2, Terraform, GitHub CLI |
 
 Both `arc-tf` and `arc-dind` scale sets use `aws-terraform`; Docker-in-Docker remains
 the ARC sidecar, not a Dockerfile target.

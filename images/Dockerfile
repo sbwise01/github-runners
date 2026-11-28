@@ -11,12 +11,13 @@ RUN apt-get update \
   && apt-get install -y --no-install-recommends ca-certificates curl unzip \
   && rm -rf /var/lib/apt/lists/*
 
-# aws-terraform: tools every homelab workflow needs (OIDC/SSM + terraform).
+# aws-terraform: tools every homelab workflow needs (OIDC/SSM + terraform + gh).
 # Hub: sbwise/github-runners-aws-terraform:<VERSION>
 FROM base AS aws-terraform
 
 ARG AWS_CLI_VERSION=2.42.5
 ARG TERRAFORM_VERSION=1.15.6
+ARG GH_VERSION=2.106.0
 
 RUN curl -fsSL "https://awscli.amazonaws.com/awscli-exe-linux-x86_64-${AWS_CLI_VERSION}.zip" -o /tmp/awscliv2.zip \
   && unzip -q /tmp/awscliv2.zip -d /tmp \
@@ -29,5 +30,11 @@ RUN curl -fsSL "https://releases.hashicorp.com/terraform/${TERRAFORM_VERSION}/te
   && chmod 755 /usr/local/bin/terraform \
   && rm /tmp/terraform.zip \
   && terraform version
+
+RUN curl -fsSL "https://github.com/cli/cli/releases/download/v${GH_VERSION}/gh_${GH_VERSION}_linux_amd64.tar.gz" -o /tmp/gh.tgz \
+  && tar -xzf /tmp/gh.tgz -C /tmp \
+  && install -m 755 "/tmp/gh_${GH_VERSION}_linux_amd64/bin/gh" /usr/local/bin/gh \
+  && rm -rf /tmp/gh.tgz "/tmp/gh_${GH_VERSION}_linux_amd64" \
+  && gh --version
 
 USER runner
