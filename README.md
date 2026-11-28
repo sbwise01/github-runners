@@ -1,28 +1,34 @@
 # github-runners
 
-Custom GitHub Actions runner image for the wise-k8s homelab. Extends the stock
-[`actions/actions-runner`](https://github.com/actions/runner) image with **AWS CLI v2**
-and **Terraform**, so ARC jobs do not download those tools on every run.
+Custom GitHub Actions runner images for the wise-k8s homelab. One
+[`images/Dockerfile`](images/Dockerfile) with a target per image, all based on
+stock [`actions/actions-runner`](https://github.com/actions/runner).
 
-Published as `sbwise/github-runners:<VERSION>`. Both `arc-tf` and `arc-dind` scale
-sets use this image; Docker-in-Docker remains the ARC sidecar, not this image.
+| Target | Hub image | Tools |
+|--------|-----------|--------|
+| `aws-terraform` | `sbwise/github-runners-aws-terraform:<VERSION>` | AWS CLI v2, Terraform |
+
+Both `arc-tf` and `arc-dind` scale sets use `aws-terraform`; Docker-in-Docker remains
+the ARC sidecar, not a Dockerfile target.
+
+Add a new image by adding a `FROM base AS <name>` target, a Docker Hub repo
+`sbwise/github-runners-<name>`, and a matching `target` / `image` in the workflows.
 
 ## Versioning
 
-- **`VERSION`** — image semver (`X.Y.Z`); publish tag `sbwise/github-runners:<VERSION>`.
-- **`Dockerfile` `FROM`** — pinned `ghcr.io/actions/actions-runner` digest.
-- **`AWS_CLI_VERSION` / `TERRAFORM_VERSION`** — tool pins; bump in the Dockerfile
-  (a `feat:` / `fix:` PR title drives the image semver).
+- **`VERSION`** — repo semver (`X.Y.Z`); every target publishes that tag.
+- **`images/Dockerfile` `base`** — pinned `ghcr.io/actions/actions-runner` digest.
+- Tool pins (`AWS_CLI_VERSION`, `TERRAFORM_VERSION`, …) live as `ARG`s on the target.
 
-Do not put JDK, Maven, or Go on this image — those run inside `docker build` on DinD jobs.
+Do not put JDK, Maven, or Go on these images — those run inside `docker build` on DinD jobs.
 
 ## CI/CD
 
-This repo’s own workflows stay on GitHub-hosted `ubuntu-latest` (bootstrap: the
-image cannot build itself until the first tag exists).
+This repo’s own workflows stay on GitHub-hosted `ubuntu-latest` until a cluster
+scale set is pinned to a published tag.
 
-- **`pr.yml`** — Conventional Commit PR title drives a semver bump, then a Docker test build.
-- **`release.yml`** — on merge to `main`, tags git + pushes `sbwise/github-runners:<VERSION>`.
+- **`pr.yml`** — Conventional Commit PR title drives a semver bump, then a test build of each target.
+- **`release.yml`** — on merge to `main`, tags git + pushes each `sbwise/github-runners-<target>:<VERSION>`.
 
 OIDC → `dockerhub-role` → SSM; no Docker Hub secrets in GitHub.
 

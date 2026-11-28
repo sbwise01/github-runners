@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
     paths:
-      - "Dockerfile"
+      - "images/**"
       - "VERSION"
 
 permissions:
@@ -18,7 +18,7 @@ concurrency:
 env:
   AWS_REGION: us-east-2
   DOCKERHUB_ROLE_ARN: arn:aws:iam::712671171381:role/dockerhub-role
-  IMAGE: sbwise/github-runners
+  IMAGE: sbwise/github-runners-aws-terraform
 
 jobs:
   release:
@@ -99,11 +99,13 @@ jobs:
           username: ${{ env.DOCKERHUB_USERNAME }}
           password: ${{ env.DOCKERHUB_TOKEN }}
 
-      # 5. Build + push sbwise/github-runners:<VERSION>.
-      - name: Build and push image
+      # 5. Build + push each Dockerfile target (add a step per future target).
+      - name: Build and push aws-terraform
         uses: docker/build-push-action@v6
         with:
           context: .
+          file: images/Dockerfile
+          target: aws-terraform
           platforms: linux/amd64
           push: true
           tags: ${{ env.IMAGE }}:${{ steps.version.outputs.version }}
